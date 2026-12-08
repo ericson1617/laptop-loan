@@ -57,8 +57,8 @@ header .wrap{display:flex;align-items:center;gap:14px;height:68px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:14px;padding-bottom:30px}
 .pc{position:relative;text-align:left;border:0;border-radius:var(--r);box-shadow:var(--shadow);padding:14px 14px 12px;min-height:128px;display:flex;flex-direction:column;gap:6px;border-top:7px solid var(--c);transition:transform .12s,box-shadow .12s}
 .pc:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(30,41,59,.12)}
-.pc .top{display:flex;align-items:center;justify-content:space-between;gap:6px}
-.pc .num{font-size:22px;font-weight:800;letter-spacing:.5px}
+.pc .top{display:flex;align-items:center;justify-content:space-between;gap:4px 6px;flex-wrap:wrap}
+.pc .num{font-size:22px;font-weight:800;letter-spacing:.5px;white-space:nowrap}
 .pc .tag{font-size:13px;font-weight:700;color:#fff;background:var(--c);border-radius:999px;padding:3px 10px;white-space:nowrap}
 .pc .person{font-size:16px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pc .meta{font-size:13.5px;color:var(--sub)}
