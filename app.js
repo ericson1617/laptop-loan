@@ -123,7 +123,7 @@
       person = `👤 ${esc(x.borrower || "（未填借用人）")}`;
       if (isLate(x)) meta = `<div class="meta late">⚠ 逾期 ${daysBetween(x.due, today())} 天（應 ${md(x.due)} 還）</div>`;
       else if (x.due) meta = x.due === today() ? `今天歸還` : `預計 ${md(x.due)} 歸還`;
-      else meta = x.since ? `${md(x.since)} 借出` : "";
+      else meta = (x.since ? `${md(x.since)} 借出・` : "") + "歸還日未定";
     }
     if (meta && !meta.startsWith("<div")) meta = `<div class="meta">${meta}</div>`;
     const note = x.note ? `<div class="note">📝 ${esc(x.note)}</div>` : `<div class="note empty">＋ 備註</div>`;
@@ -149,9 +149,8 @@
     const people = s === "borrowed" || s === "long";
     $("#ePeople").hidden = !people;
     $("#eReturn").hidden = !people;
-    $("#eDueLbl").textContent = s === "long" ? "預計歸還（必填）" : "預計歸還";
+    $("#eDueLbl").textContent = "預計歸還（不確定可不填）";
     if (people && !$("#eSince").value) $("#eSince").value = today();
-    if (s === "borrowed" && !$("#eDue").value) $("#eDue").value = today();
     $("#eNote").placeholder = s === "repair" ? "請寫故障情形、送修日期或單號…" : s === "unknown" ? "例：最後看到在哪裡、誰可能知道…" : "例：螢幕有刮痕、附充電器、送修單號 A123…";
   }
   async function saveEdit(status){
@@ -159,7 +158,6 @@
     const x = { id:cur.id, status, borrower:$("#eBorrower").value.trim(), since:$("#eSince").value, due:$("#eDue").value, note:$("#eNote").value.trim() };
     if (status === "borrowed" || status === "long"){
       if (!x.borrower) return err("#eErr", "請填借用人");
-      if (status === "long" && !x.due) return err("#eErr", "長期借用請填預計歸還日期");
       if (x.due && x.since && x.due < x.since) return err("#eErr", "歸還日期比借出日期還早");
     }
     const btn = $("#eSave"); btn.disabled = true; btn.textContent = "儲存中…";
@@ -264,7 +262,7 @@
     if (t.closest("[data-close]") || t.classList.contains("mask")){ t.closest(".mask").classList.remove("show"); return; }
     const sb = t.closest("#eSt button"); if (sb){ setStatus(sb.dataset.s); return; }
     const q = t.closest("#eQuick button");
-    if (q){ $("#eDue").value = q.dataset.term !== undefined ? termEnd() : today(+q.dataset.d); return; }
+    if (q){ $("#eDue").value = q.dataset.none !== undefined ? "" : q.dataset.term !== undefined ? termEnd() : today(+q.dataset.d); return; }
     const del = t.closest("[data-del]"); if (del){ delOne(del); return; }
   });
   $("#eSave").onclick = () => saveEdit();
