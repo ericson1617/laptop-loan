@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>北政國中-筆電借用管理</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<style>
+:root{
+  --bg:#f4f6fb; --card:#fff; --ink:#1f2937; --sub:#6b7280; --line:#e5e7eb;
+  --free:#16a34a; --free-bg:#e9f8ef;
+  --borrowed:#2563eb; --borrowed-bg:#e8f0fe;
+  --long:#9333ea; --long-bg:#f4ebff;
+  --repair:#dc2626; --repair-bg:#fdecec;
+  --warn:#ea580c;
+  --r:16px; --shadow:0 2px 10px rgba(30,41,59,.07);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:16px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:1280px;margin:0 auto;padding:0 20px}
+
+/* 頁首 */
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+header .wrap{display:flex;align-items:center;gap:14px;height:68px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand img{width:44px;height:44px;border-radius:50%;border:2px solid #bfdbfe;object-fit:cover}
+.brand b{display:block;font-size:20px;letter-spacing:.5px;white-space:nowrap}
+.brand small{display:block;color:var(--sub);font-size:12.5px}
+.grow{flex:1}
+.who{color:var(--sub);font-size:14px;white-space:nowrap}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;font-size:15px;white-space:nowrap}
+.btn:hover{background:#f3f4f6}
+.btn.primary{background:var(--borrowed);border-color:var(--borrowed);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.danger{color:var(--repair);border-color:#fecaca}
+
+/* 統計＋篩選 */
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:20px 0 14px}
+.chip{display:flex;align-items:center;gap:8px;border:2px solid transparent;background:#fff;border-radius:999px;padding:7px 14px 7px 10px;box-shadow:var(--shadow);font-size:15px}
+.chip .dot{width:14px;height:14px;border-radius:50%}
+.chip b{font-size:18px}
+.chip.on{border-color:currentColor}
+.chip[data-f=all]{color:var(--ink)} .chip[data-f=all] .dot{background:conic-gradient(var(--free) 0 25%,var(--borrowed) 0 50%,var(--long) 0 75%,var(--repair) 0)}
+.chip[data-f=free]{color:var(--free)} .chip[data-f=free] .dot{background:var(--free)}
+.chip[data-f=borrowed]{color:var(--borrowed)} .chip[data-f=borrowed] .dot{background:var(--borrowed)}
+.chip[data-f=long]{color:var(--long)} .chip[data-f=long] .dot{background:var(--long)}
+.chip[data-f=repair]{color:var(--repair)} .chip[data-f=repair] .dot{background:var(--repair)}
+.chip[data-f=overdue]{color:var(--warn)} .chip[data-f=overdue] .dot{background:var(--warn)}
+.chip span{color:var(--ink)}
+.search{flex:1;min-width:200px;max-width:320px;margin-left:auto;border:1px solid var(--line);border-radius:999px;padding:9px 16px;background:#fff}
+
+.notice{background:#fff7e6;border:1px solid #fde3b0;color:#8a5a00;border-radius:12px;padding:10px 14px;margin-top:16px;font-size:14.5px}
+
+/* 筆電卡片 */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:14px;padding-bottom:30px}
+.pc{position:relative;text-align:left;border:0;border-radius:var(--r);background:var(--card);box-shadow:var(--shadow);padding:14px 14px 12px;min-height:128px;display:flex;flex-direction:column;gap:6px;border-top:7px solid var(--c);transition:transform .12s,box-shadow .12s}
+.pc:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(30,41,59,.12)}
+.pc .top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.pc .num{font-size:22px;font-weight:800;letter-spacing:.5px}
+.pc .tag{font-size:13px;font-weight:700;color:var(--c);background:var(--cb);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.pc .person{font-size:16px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc .meta{font-size:13.5px;color:var(--sub)}
+.pc .meta.late{color:var(--warn);font-weight:700}
+.pc .note{margin-top:auto;font-size:13px;color:var(--sub);background:#f8fafc;border-radius:8px;padding:5px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc .note.empty{background:none;padding-left:0;color:#c0c4cc}
+.pc.free{--c:var(--free);--cb:var(--free-bg)}
+.pc.borrowed{--c:var(--borrowed);--cb:var(--borrowed-bg);background:linear-gradient(#fff,var(--borrowed-bg) 240%)}
+.pc.long{--c:var(--long);--cb:var(--long-bg);background:linear-gradient(#fff,var(--long-bg) 240%)}
+.pc.repair{--c:var(--repair);--cb:var(--repair-bg);background:linear-gradient(#fff,var(--repair-bg) 240%)}
+.empty-all{grid-column:1/-1;text-align:center;color:var(--sub);padding:50px 0}
+
+footer{text-align:center;color:var(--sub);font-size:13.5px;padding:10px 0 30px}
+
+/* 視窗 */
+.mask{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.mask.show{display:flex}
+.dlg{background:#fff;border-radius:20px;width:100%;max-width:520px;max-height:92vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.dlg .hd{display:flex;align-items:center;gap:10px;padding:18px 20px 6px}
+.dlg .hd h2{margin:0;font-size:24px}
+.dlg .bd{padding:8px 20px 4px}
+.dlg .ft{display:flex;gap:10px;justify-content:flex-end;padding:14px 20px 20px;flex-wrap:wrap}
+.x{margin-left:auto;border:0;background:none;font-size:26px;line-height:1;color:var(--sub);padding:4px 8px}
+label.f{display:block;font-size:14px;color:var(--sub);margin:14px 0 6px}
+.in{width:100%;border:1px solid #d1d5db;border-radius:10px;padding:10px 12px;background:#fff}
+.in:focus{outline:2px solid #93c5fd;border-color:#93c5fd}
+textarea.in{min-height:84px;resize:vertical}
+.st{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.st button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:12px 4px;font-weight:700;font-size:15px;color:var(--c)}
+.st button.on{background:var(--c);border-color:var(--c);color:#fff}
+.st .free{--c:var(--free)} .st .borrowed{--c:var(--borrowed)} .st .long{--c:var(--long)} .st .repair{--c:var(--repair)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.quick button{border:1px solid var(--line);background:#f9fafb;border-radius:999px;padding:3px 10px;font-size:13px}
+.hist{margin-top:16px;border-top:1px dashed var(--line);padding-top:10px}
+.hist summary{cursor:pointer;color:var(--sub);font-size:14px}
+.hist ul{list-style:none;margin:8px 0 0;padding:0;font-size:13.5px}
+.hist li{padding:6px 0;border-bottom:1px solid #f1f5f9}
+.hist li small{color:var(--sub)}
+.err{color:var(--repair);font-size:14px;min-height:20px;margin-top:8px}
+.hint{color:var(--sub);font-size:13.5px;line-height:1.6}
+.mlist{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;max-height:170px;overflow:auto}
+.mlist button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 8px;font-size:13.5px}
+.mlist button:hover{border-color:var(--repair);color:var(--repair);text-decoration:line-through}
+
+/* 登入 */
+.login{max-width:400px;margin:60px auto;background:#fff;border-radius:20px;box-shadow:var(--shadow);padding:28px}
+.login h2{margin:0 0 4px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 18px;border-radius:999px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:99}
+.toast.show{opacity:1}
+
+@media (max-width:640px){
+  header .wrap{height:60px;gap:8px}
+  .brand img{width:38px;height:38px}
+  .brand b{font-size:16px;white-space:normal;line-height:1.25}
+  .who{display:none}
+  .btn{padding:7px 10px;font-size:14px}
+  .grid{grid-template-columns:repeat(2,1fr);gap:10px}
+  .pc{padding:12px 11px 10px;min-height:118px}
+  .pc .num{font-size:19px}
+  .search{max-width:none;margin-left:0}
+  .st{grid-template-columns:repeat(2,1fr)}
+}
+@media print{header .btn,.search,.bar .chip[data-f=overdue]{display:none}.pc{box-shadow:none;border:1px solid #ddd}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <img src="assets/avatar.jpg" alt="">
+      <div><b id="title">北政國中-筆電借用管理</b></div>
+    </div>
+    <div class="grow"></div>
+    <span class="who" id="who"></span>
+    <button class="btn" id="btnManage" hidden>⚙️ 管理筆電</button>
+    <button class="btn" id="btnLogout" hidden>登出</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="notice"></div>
+
+  <section id="loginBox" class="login" hidden>
+    <h2>🔒 請先登入</h2>
+    <p class="hint">輸入共用密碼和你的名字，名字會記在借用紀錄裡（這台電腦會記住，下次不用再打）。</p>
+    <label class="f">密碼</label>
+    <input class="in" id="lgPass" type="password" autocomplete="current-password">
+    <label class="f">你的名字</label>
+    <input class="in" id="lgWho" placeholder="例：王幹事">
+    <div class="err" id="lgErr"></div>
+    <button class="btn primary" id="lgGo" style="width:100%;padding:12px">登入</button>
+  </section>
+
+  <section id="app" hidden>
+    <div class="bar" id="bar"></div>
+    <div class="grid" id="grid"></div>
+  </section>
+</main>
+
+<footer><span id="views"></span></footer>
+
+<!-- 單台筆電 -->
+<div class="mask" id="mEdit">
+  <div class="dlg">
+    <div class="hd"><span style="font-size:26px">💻</span><h2 id="eId"></h2><button class="x" data-close>×</button></div>
+    <div class="bd">
+      <label class="f">目前狀態</label>
+      <div class="st" id="eSt">
+        <button class="free" data-s="free">可借用</button>
+        <button class="borrowed" data-s="borrowed">借用中</button>
+        <button class="long" data-s="long">長期借用</button>
+        <button class="repair" data-s="repair">報修中</button>
+      </div>
+      <div id="ePeople">
+        <label class="f">借用人（老師或學生）</label>
+        <input class="in" id="eBorrower" placeholder="例：王小明老師、701 林同學">
+        <div class="row2">
+          <div><label class="f">借出日期</label><input class="in" id="eSince" type="date"></div>
+          <div><label class="f" id="eDueLbl">預計歸還</label><input class="in" id="eDue" type="date"></div>
+        </div>
+        <div class="quick" id="eQuick">
+          <button data-d="0">今天還</button><button data-d="7">一週</button><button data-d="30">一個月</button><button data-term>到學期末</button>
+        </div>
+      </div>
+      <label class="f">備註</label>
+      <textarea class="in" id="eNote" placeholder="例：螢幕有刮痕、附充電器、送修單號 A123…"></textarea>
+      <div class="err" id="eErr"></div>
+      <details class="hist" id="eHist"><summary>📜 這台的借用紀錄</summary><ul></ul></details>
+    </div>
+    <div class="ft">
+      <button class="btn" id="eReturn" style="margin-right:auto">✅ 已歸還</button>
+      <button class="btn" data-close>取消</button>
+      <button class="btn primary" id="eSave">儲存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 管理筆電 -->
+<div class="mask" id="mManage">
+  <div class="dlg">
+    <div class="hd"><h2>⚙️ 管理筆電</h2><button class="x" data-close>×</button></div>
+    <div class="bd">
+      <label class="f">一次新增一批（編號會自動補零，例：NB-01 ～ NB-30）</label>
+      <div class="row2" style="grid-template-columns:1.2fr 1fr 1fr">
+        <input class="in" id="mPre" value="NB-" placeholder="開頭文字">
+        <input class="in" id="mFrom" type="number" value="1" min="0" placeholder="從">
+        <input class="in" id="mTo" type="number" value="30" min="0" placeholder="到">
+      </div>
+      <label class="f">或自己輸入編號（逗號或換行分開）</label>
+      <textarea class="in" id="mIds" placeholder="例：ASUS-A01, ASUS-A02"></textarea>
+      <div class="ft" style="padding:10px 0 0"><button class="btn primary" id="mAdd">＋ 新增</button></div>
+      <label class="f">刪除筆電（點一下編號，會再確認一次）</label>
+      <div class="mlist" id="mList"></div>
+      <p class="hint">已經有的編號不會重複新增。刪除只會拿掉這台，借用紀錄仍保留在試算表。</p>
+      <div class="err" id="mErr"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="config.js"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
