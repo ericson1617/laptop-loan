@@ -9,6 +9,7 @@
 :root{
   --bg:#f4f6fb; --card:#fff; --ink:#1f2937; --sub:#6b7280; --line:#e5e7eb;
   --free:#16a34a; --free-bg:#e9f8ef;
+  --unknown:#6b7280; --unknown-bg:#eef0f3;
   --borrowed:#eab308; --borrowed-ink:#a16207; --borrowed-bg:#fef6d8;
   --long:#9333ea; --long-bg:#f4ebff;
   --repair:#dc2626; --repair-bg:#fdecec;
@@ -42,8 +43,9 @@ header .wrap{display:flex;align-items:center;gap:14px;height:68px}
 .chip .dot{width:14px;height:14px;border-radius:50%}
 .chip b{font-size:18px}
 .chip.on{border-color:currentColor}
-.chip[data-f=all]{color:var(--ink)} .chip[data-f=all] .dot{background:conic-gradient(var(--free) 0 25%,var(--borrowed) 0 50%,var(--long) 0 75%,var(--repair) 0)}
+.chip[data-f=all]{color:var(--ink)} .chip[data-f=all] .dot{background:conic-gradient(var(--free) 0 20%,var(--borrowed) 0 40%,var(--long) 0 60%,var(--repair) 0 80%,var(--unknown) 0)}
 .chip[data-f=free]{color:var(--free)} .chip[data-f=free] .dot{background:var(--free)}
+.chip[data-f=unknown]{color:var(--unknown)} .chip[data-f=unknown] .dot{background:var(--unknown)}
 .chip[data-f=borrowed]{color:var(--borrowed-ink)} .chip[data-f=borrowed] .dot{background:var(--borrowed)}
 .chip[data-f=long]{color:var(--long)} .chip[data-f=long] .dot{background:var(--long)}
 .chip[data-f=repair]{color:var(--repair)} .chip[data-f=repair] .dot{background:var(--repair)}
@@ -67,6 +69,7 @@ header .wrap{display:flex;align-items:center;gap:14px;height:68px}
 .pc .note.empty{background:none;padding-left:0;color:#c0c4cc}
 .pc{background:var(--cb)}
 .pc.free{--c:var(--free);--cb:var(--free-bg)}
+.pc.unknown{--c:var(--unknown);--cb:var(--unknown-bg)}
 .pc.borrowed{--c:var(--borrowed);--cb:var(--borrowed-bg)}
 .pc.borrowed .tag{color:#422006}
 .pc.long{--c:var(--long);--cb:var(--long-bg)}
@@ -88,10 +91,10 @@ label.f{display:block;font-size:14px;color:var(--sub);margin:14px 0 6px}
 .in{width:100%;border:1px solid #d1d5db;border-radius:10px;padding:10px 12px;background:#fff}
 .in:focus{outline:2px solid #93c5fd;border-color:#93c5fd}
 textarea.in{min-height:84px;resize:vertical}
-.st{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.st{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .st button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:12px 4px;font-weight:700;font-size:15px;color:var(--c)}
 .st button.on{background:var(--c);border-color:var(--c);color:#fff}
-.st .free{--c:var(--free)} .st .borrowed{--c:var(--borrowed)} .st .borrowed:not(.on){color:var(--borrowed-ink)} .st .borrowed.on{color:#422006} .st .long{--c:var(--long)} .st .repair{--c:var(--repair)}
+.st .free{--c:var(--free)} .st .borrowed{--c:var(--borrowed)} .st .borrowed:not(.on){color:var(--borrowed-ink)} .st .borrowed.on{color:#422006} .st .long{--c:var(--long)} .st .repair{--c:var(--repair)} .st .unknown{--c:var(--unknown)}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .quick button{border:1px solid var(--line);background:#f9fafb;border-radius:999px;padding:3px 10px;font-size:13px}
@@ -122,7 +125,7 @@ textarea.in{min-height:84px;resize:vertical}
   .pc{padding:12px 11px 10px;min-height:118px}
   .pc .num{font-size:19px}
   .search{max-width:none;margin-left:0}
-  .st{grid-template-columns:repeat(2,1fr)}
+  .st{grid-template-columns:repeat(3,1fr)}
 }
 @media print{header .btn,.search,.bar .chip[data-f=overdue]{display:none}.pc{box-shadow:none;border:1px solid #ddd}}
 </style>
@@ -171,6 +174,7 @@ textarea.in{min-height:84px;resize:vertical}
         <button class="borrowed" data-s="borrowed">借用中</button>
         <button class="long" data-s="long">長期借用</button>
         <button class="repair" data-s="repair">報修中</button>
+        <button class="unknown" data-s="unknown">未知</button>
       </div>
       <div id="ePeople">
         <label class="f">借用人（老師或學生）</label>
@@ -221,6 +225,6 @@ textarea.in{min-height:84px;resize:vertical}
 <div class="toast" id="toast"></div>
 
 <script src="config.js?v=2"></script>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

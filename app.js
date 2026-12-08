@@ -4,8 +4,8 @@
   const qs = new URLSearchParams(location.search);
   const API = qs.get("api") || CFG.API_URL || "";
   const DEMO = !API;
-  const S = { free:"可借用", borrowed:"借用中", long:"長期借用", repair:"報修中" };
-  const ORDER = ["free","borrowed","long","repair"];
+  const S = { free:"可借用", borrowed:"借用中", long:"長期借用", repair:"報修中", unknown:"未知" };
+  const ORDER = ["free","borrowed","long","repair","unknown"];
   const $ = s => document.querySelector(s);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
@@ -40,6 +40,7 @@
       set(11,{status:"repair",note:"開不了機，12/5 送廠商，單號 A1234"});
       set(15,{status:"borrowed",borrower:names[3],since:today(),due:today(2)});
       set(19,{status:"repair",note:"鍵盤 E 鍵脫落"});
+      set(13,{status:"unknown",note:"上週五後沒看到，可能在 3 樓電腦教室"});
       set(21,{status:"long",borrower:names[5],since:today(-5),due:termEnd(),note:"借給輔導室"});
       store("ll-demo", JSON.stringify(d));
     }
@@ -116,6 +117,7 @@
   function card(x){
     let person = "", meta = "";
     if (x.status === "free"){ person = `<span style="color:var(--free)">在櫃上</span>`; }
+    if (x.status === "unknown"){ person = `<span style="color:var(--unknown)">❓ 位置不明</span>`; meta = x.updated ? `登記 ${md(x.updated.slice(0,10))}` : ""; }
     if (x.status === "repair"){ person = `<span style="color:var(--repair)">🔧 維修中</span>`; meta = x.updated ? `登記 ${md(x.updated.slice(0,10))}` : ""; }
     if (x.status === "borrowed" || x.status === "long"){
       person = `👤 ${esc(x.borrower || "（未填借用人）")}`;
@@ -150,7 +152,7 @@
     $("#eDueLbl").textContent = s === "long" ? "預計歸還（必填）" : "預計歸還";
     if (people && !$("#eSince").value) $("#eSince").value = today();
     if (s === "borrowed" && !$("#eDue").value) $("#eDue").value = today();
-    if (s === "repair" && !$("#eNote").value) $("#eNote").placeholder = "請寫故障情形、送修日期或單號…";
+    $("#eNote").placeholder = s === "repair" ? "請寫故障情形、送修日期或單號…" : s === "unknown" ? "例：最後看到在哪裡、誰可能知道…" : "例：螢幕有刮痕、附充電器、送修單號 A123…";
   }
   async function saveEdit(status){
     status = status || curStatus;
