@@ -172,7 +172,7 @@
     const ul = $("#eHist ul"); ul.innerHTML = "<li>讀取中…</li>";
     try {
       const j = await call("log", { id:cur.id });
-      ul.innerHTML = (j.log || []).map(l => `<li><b>${esc(l.action)}</b>${l.borrower ? "：" + esc(l.borrower) : ""}${l.due ? `（預計 ${md(l.due)}）` : ""}<br><small>${esc(l.time)}・${esc(l.by)}${l.note ? "・" + esc(l.note) : ""}</small></li>`).join("") || "<li>還沒有紀錄</li>";
+      ul.innerHTML = (j.log || []).map(l => `<li><b>${esc(l.action)}</b>${l.borrower ? "：" + esc(l.borrower) : ""}${l.due ? `（預計 ${md(l.due)}）` : ""}<br><small>${esc(l.time)}${l.by && l.by !== "未署名" ? "・" + esc(l.by) : ""}${l.note ? "・" + esc(l.note) : ""}</small></li>`).join("") || "<li>還沒有紀錄</li>";
     } catch(e){ ul.innerHTML = `<li>${esc(e.message)}</li>`; }
   }
 
@@ -211,13 +211,12 @@
 
   /* ---------- 登入 ---------- */
   async function login(){
-    pass = $("#lgPass").value; who = $("#lgWho").value.trim();
+    pass = $("#lgPass").value;
     if (!pass) return err("#lgErr", "請輸入密碼");
-    if (!who) return err("#lgErr", "請輸入你的名字");
     const b = $("#lgGo"); b.disabled = true; b.textContent = "登入中…";
     try {
       const j = await call("list");
-      store("ll-pass", pass); store("ll-who", who);
+      store("ll-pass", pass);
       laptops = (j.laptops || []).sort(natural);
       enter();
     } catch(e){ err("#lgErr", e.message); }
@@ -226,13 +225,13 @@
   function logout(msg){
     store("ll-pass", null); pass = "";
     $("#app").hidden = true; $("#btnManage").hidden = $("#btnLogout").hidden = true; $("#who").textContent = "";
-    $("#loginBox").hidden = false; $("#lgWho").value = who; $("#lgPass").value = "";
+    $("#loginBox").hidden = false; $("#lgPass").value = "";
     $("#lgErr").textContent = msg || "";
   }
   function enter(){
     $("#loginBox").hidden = true; $("#app").hidden = false;
     $("#btnManage").hidden = false; $("#btnLogout").hidden = DEMO;
-    $("#who").textContent = DEMO ? "" : `👋 ${who}`;
+    $("#who").textContent = "";
     render();
   }
 
@@ -273,7 +272,7 @@
   $("#btnLogout").onclick = () => logout();
   $("#mAdd").onclick = addBatch;
   $("#lgGo").onclick = login;
-  $("#lgPass").onkeydown = $("#lgWho").onkeydown = e => { if (e.key === "Enter") login(); };
+  $("#lgPass").onkeydown = e => { if (e.key === "Enter") login(); };
   document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".mask.show").forEach(m => m.classList.remove("show")); });
 
   /* ---------- 開始 ---------- */
@@ -281,7 +280,7 @@
   if (DEMO){
     $("#notice").innerHTML = `<div class="notice">🧪 示範模式：資料只存在這台電腦的瀏覽器，換電腦就看不到。接上 Google 試算表後，大家看到的就會是同一份。</div>`;
     who = who || "示範"; laptops = demoData().sort(natural); enter();
-  } else if (pass && who){
+  } else if (pass){
     try { laptops = JSON.parse(store("ll-cache") || "[]"); } catch(e){}
     enter(); refresh();
   } else {
