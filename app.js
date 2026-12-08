@@ -266,14 +266,20 @@
     const del = t.closest("[data-del]"); if (del){ delOne(del); return; }
   });
   $("#eSave").onclick = () => saveEdit();
-  $("#eReturn").onclick = () => { $("#eBorrower").value = ""; $("#eSince").value = ""; $("#eDue").value = ""; saveEdit("free"); };
+  $("#eReturn").onclick = () => {
+    $("#cId").textContent = cur.id;
+    const b = $("#eBorrower").value.trim();
+    $("#cWho").textContent = b ? `借用人：${b}` : "";
+    show("#mConfirm");
+  };
+  $("#cOk").onclick = () => { hide("#mConfirm"); $("#eBorrower").value = ""; $("#eSince").value = ""; $("#eDue").value = ""; saveEdit("free"); };
   $("#eHist").addEventListener("toggle", e => { if (e.target.open) loadHist(); });
   $("#btnManage").onclick = openManage;
   $("#btnLogout").onclick = () => logout();
   $("#mAdd").onclick = addBatch;
   $("#lgGo").onclick = login;
   $("#lgPass").onkeydown = e => { if (e.key === "Enter") login(); };
-  document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".mask.show").forEach(m => m.classList.remove("show")); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape"){ const m = [...document.querySelectorAll(".mask.show")].pop(); if (m) m.classList.remove("show"); } });
 
   /* ---------- 開始 ---------- */
   if (CFG.TITLE){ $("#title").textContent = CFG.TITLE; document.title = CFG.TITLE; }

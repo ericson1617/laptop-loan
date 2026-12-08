@@ -222,9 +222,25 @@ textarea.in{min-height:84px;resize:vertical}
   </div>
 </div>
 
+<!-- 已歸還確認 -->
+<div class="mask" id="mConfirm" style="z-index:60">
+  <div class="dlg" style="max-width:380px;text-align:center">
+    <div class="bd" style="padding:26px 22px 6px">
+      <div style="font-size:40px">✅</div>
+      <h2 style="margin:8px 0 6px;font-size:22px">確定 <span id="cId"></span> 已歸還？</h2>
+      <p class="hint" id="cWho" style="margin:0"></p>
+      <p class="hint" style="margin:6px 0 0">會清掉借用人和日期，改成「可借用」。</p>
+    </div>
+    <div class="ft" style="justify-content:center">
+      <button class="btn" data-close style="min-width:110px">取消</button>
+      <button class="btn primary" id="cOk" style="min-width:110px;background:#16a34a;border-color:#16a34a">確定歸還</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script src="config.js?v=2"></script>
-<script src="app.js?v=7"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>
