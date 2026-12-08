@@ -52,7 +52,7 @@
     if (DEMO){
       let d = demoData(), log = demoLog();
       const now = new Date(Date.now()+8*3600e3).toISOString().slice(0,16).replace("T"," ");
-      const addLog = (id, act, x) => log.push({ time:now, id, action:act, status:S[x.status]||"", borrower:x.borrower||"", due:x.due||"", note:x.note||"", by:who||"示範" });
+      const addLog = (id, act, x) => log.push({ time:now, id, action:act, status:S[x.status]||"", borrower:x.borrower||"", since:x.since||"", due:x.due||"", note:x.note||"", by:who||"示範" });
       if (action === "save"){
         const x = extra.laptop, i = d.findIndex(o => o.id === x.id);
         if (i < 0) throw new Error("找不到這台");
@@ -63,7 +63,17 @@
       } else if (action === "add"){
         extra.ids.forEach(id => { if (!d.some(o => o.id === id)){ const nx = { id, status:"free", borrower:"", since:"", due:"", note:"", updated:now, by:who }; d.push(nx); addLog(id, "新增筆電", nx); } });
       } else if (action === "remove"){
-        d = d.filter(o => o.id !== extra.id); addLog(extra.id, "刪除筆電", {});
+        const gone = d.find(o => o.id === extra.id);
+        d = d.filter(o => o.id !== extra.id); if (gone) addLog(extra.id, "刪除筆電", gone);
+      } else if (action === "deleted" || action === "restore"){
+        const have = new Set(d.map(o => o.id)), seen = new Set(), out = [];
+        for (let i = log.length - 1; i >= 0 && out.length < 30; i--){ const l = log[i]; if (seen.has(l.id)) continue; seen.add(l.id);
+          if (l.action === "刪除筆電" && !have.has(l.id)) out.push(l); }
+        if (action === "deleted") return { deleted:out };
+        const g = out.find(l => l.id === extra.id); if (!g) throw new Error("找不到這台的刪除紀錄（可能已經復原了）");
+        const st = Object.keys(S).find(k => S[k] === g.status) || "free", keep = st === "borrowed" || st === "long";
+        const nx = { id:g.id, status:st, borrower: keep ? g.borrower : "", since: keep ? (g.since || "") : "", due: keep ? g.due : "", note:g.note, updated:now, by:who };
+        d.push(nx); addLog(g.id, "復原筆電", nx);
       } else if (action === "log"){
         return { log: log.filter(l => l.id === extra.id).slice(-40).reverse() };
       }
@@ -178,7 +188,24 @@
 
   /* ---------- 管理筆電 ---------- */
   function openManage(){
-    $("#mErr").textContent = ""; drawManageList(); show("#mManage");
+    $("#mErr").textContent = ""; drawManageList(); loadDeleted(); show("#mManage");
+  }
+  async function loadDeleted(){
+    const box = $("#mDeleted"); box.innerHTML = `<span class="hint">讀取中…</span>`;
+    try {
+      const j = await call("deleted");
+      const list = j.deleted || [];
+      box.innerHTML = list.length ? list.map(l => `<div class="drow"><div><b>${esc(l.id)}</b> <small>${esc(l.status || "")}${l.borrower ? "・" + esc(l.borrower) : ""}${l.note ? "・📝" + esc(l.note) : ""}</small><br><small>${esc(l.time)} 刪除</small></div><button class="btn" data-restore="${esc(l.id)}">↩ 復原</button></div>`).join("")
+        : `<span class="hint">最近沒有刪除的筆電</span>`;
+    } catch(e){ box.innerHTML = `<span class="hint">${/不認得/.test(e.message) ? "後台還是舊版，請到 Apps Script 更新並重新部署（新版本）後才能復原。" : esc(e.message)}</span>`; }
+  }
+  async function restoreOne(b){
+    b.disabled = true; b.textContent = "復原中…";
+    try {
+      const j = await call("restore", { id:b.dataset.restore });
+      laptops = (j.laptops || []).sort(natural); render(); drawManageList(); loadDeleted();
+      toast(`${b.dataset.restore} 已復原`);
+    } catch(e){ err("#mErr", e.message); b.disabled = false; b.textContent = "↩ 復原"; }
   }
   function drawManageList(){
     $("#mList").innerHTML = laptops.map(x => `<button data-del="${esc(x.id)}">${esc(x.id)}</button>`).join("") || `<span class="hint">目前沒有筆電</span>`;
@@ -205,7 +232,7 @@
       b.dataset.sure = 1; b.textContent = `再點一次刪除 ${b.dataset.del}`; b.style.cssText = "background:#dc2626;color:#fff;border-color:#dc2626"; return; }
     try {
       const j = await call("remove", { id:b.dataset.del });
-      laptops = (j.laptops || []).sort(natural); render(); drawManageList(); toast("已刪除");
+      laptops = (j.laptops || []).sort(natural); render(); drawManageList(); loadDeleted(); toast(`已刪除 ${b.dataset.del}，可以在下方「最近刪除」復原`);
     } catch(e){ err("#mErr", e.message); }
   }
 
@@ -264,6 +291,7 @@
     const q = t.closest("#eQuick button");
     if (q){ $("#eDue").value = q.dataset.none !== undefined ? "" : q.dataset.term !== undefined ? termEnd() : today(+q.dataset.d); return; }
     const del = t.closest("[data-del]"); if (del){ delOne(del); return; }
+    const rs = t.closest("[data-restore]"); if (rs){ restoreOne(rs); return; }
   });
   $("#eSave").onclick = () => saveEdit();
   $("#eReturn").onclick = () => {

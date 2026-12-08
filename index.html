@@ -107,6 +107,9 @@ textarea.in{min-height:84px;resize:vertical}
 .hint{color:var(--sub);font-size:13.5px;line-height:1.6}
 .mlist{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;max-height:170px;overflow:auto}
 .mlist button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 8px;font-size:13.5px}
+.drow{display:flex;align-items:center;gap:10px;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:6px;background:#fafafa}
+.drow small{color:var(--sub)}
+.drow .btn{padding:6px 12px;flex:none}
 .mlist button:hover{border-color:var(--repair);color:var(--repair);text-decoration:line-through}
 
 /* 登入 */
@@ -216,6 +219,8 @@ textarea.in{min-height:84px;resize:vertical}
       <div class="ft" style="padding:10px 0 0"><button class="btn primary" id="mAdd">＋ 新增</button></div>
       <label class="f">刪除筆電（點一下編號，會再確認一次）</label>
       <div class="mlist" id="mList"></div>
+      <label class="f">🗑 最近刪除（刪錯了按「復原」，借用人和備註會一起放回來）</label>
+      <div id="mDeleted"></div>
       <p class="hint">已經有的編號不會重複新增。刪除只會拿掉這台，借用紀錄仍保留在試算表。</p>
       <div class="err" id="mErr"></div>
     </div>
@@ -241,6 +246,6 @@ textarea.in{min-height:84px;resize:vertical}
 <div class="toast" id="toast"></div>
 
 <script src="config.js?v=2"></script>
-<script src="app.js?v=8"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>
