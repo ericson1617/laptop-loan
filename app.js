@@ -250,7 +250,7 @@
       () => fetch(`https://api.counterapi.dev/v1/${NS}/${KEY}/up`).then(r=>r.json()).then(d=>d.count),
     ];
     for (const hit of counters){
-      try { const n = await hit(); if (Number.isFinite(n)) { $("#views").textContent = `👀 已經有 ${n.toLocaleString()} 次瀏覽`; return; } } catch(e){}
+      try { const n = await hit(); if (Number.isFinite(n)) return;  /* 只在背景計數，不顯示（使用者 2026-12-08 要求） */ } catch(e){}
     }
   }
 
