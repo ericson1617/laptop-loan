@@ -105,6 +105,18 @@ textarea.in{min-height:84px;resize:vertical}
 .hist li small{color:var(--sub)}
 .err{color:var(--repair);font-size:14px;min-height:20px;margin-top:8px}
 .hint{color:var(--sub);font-size:13.5px;line-height:1.6}
+.body{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:20px;align-items:start}
+#side{position:sticky;top:84px;margin-top:0;background:#fff;border-radius:16px;box-shadow:var(--shadow);padding:14px 14px 16px}
+#side h4{margin:0;font-size:16px}
+.sidehd{display:flex;align-items:center;justify-content:space-between}
+.lnk{border:0;background:none;color:#2563eb;font-size:14px;padding:4px}
+#side .hint{margin:4px 0 10px;font-size:13px}
+.plist{display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto}
+.pp{text-align:left;border:1px solid var(--line);background:#f8fafc;border-radius:10px;padding:8px 10px;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.pp:hover{background:#eef2ff;border-color:#c7d2fe}
+.px{color:var(--repair);font-weight:700;padding:0 4px}
+.padd{display:flex;gap:6px;margin-top:10px}.padd .btn{flex:none}
+@media (max-width:900px){.body{grid-template-columns:1fr}#side{position:static;order:-1;margin-top:14px}.plist{flex-direction:row;flex-wrap:wrap}}
 .mlist{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;max-height:170px;overflow:auto}
 .mlist button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 8px;font-size:13.5px}
 .drow{display:flex;align-items:center;gap:10px;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:6px;background:#fafafa}
@@ -161,7 +173,7 @@ textarea.in{min-height:84px;resize:vertical}
 
   <section id="app" hidden>
     <div class="bar" id="bar"></div>
-    <div class="grid" id="grid"></div>
+    <div class="body"><div class="grid" id="grid"></div><aside id="side"></aside></div>
   </section>
 </main>
 
@@ -182,6 +194,7 @@ textarea.in{min-height:84px;resize:vertical}
       <div id="ePeople">
         <label class="f">借用人（老師或學生）</label>
         <input class="in" id="eBorrower" placeholder="例：王小明老師、70102 王小明">
+        <div class="quick" id="ePeopleChips"></div>
         <div class="row2">
           <div><label class="f">借出日期</label><input class="in" id="eSince" type="date"></div>
           <div><label class="f" id="eDueLbl">預計歸還</label><input class="in" id="eDue" type="date"></div>
@@ -246,6 +259,6 @@ textarea.in{min-height:84px;resize:vertical}
 <div class="toast" id="toast"></div>
 
 <script src="config.js?v=2"></script>
-<script src="app.js?v=10"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>
